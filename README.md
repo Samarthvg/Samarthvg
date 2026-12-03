@@ -13,7 +13,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"><img src="assets/stack-light.svg" width="100%" alt="Stack: Python, TypeScript, JavaScript, React, Node.js, FastAPI, PyTorch, TensorFlow, LangChain, PostgreSQL, MongoDB, Docker, Google Cloud, AWS, Cloudflare, Git"></picture>
 
-<a href="https://www.last.fm/user/Samarthvg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://nowplaying.samarthg.workers.dev/card.svg?theme=dark"><img src="https://nowplaying.samarthg.workers.dev/card.svg?theme=light" width="100%" alt="What I'm listening to on Apple Music, via Last.fm"></picture></a>
+<a href="https://listenbrainz.org/user/Samarthg/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://nowplaying.samarthg.workers.dev/card.svg?theme=dark"><img src="https://nowplaying.samarthg.workers.dev/card.svg?theme=light" width="100%" alt="What I'm listening to on Apple Music"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/timeline-dark.svg"><img src="assets/timeline-light.svg" width="100%" alt="2020 Charotar University, ML research intern. 2022–23 Simform, full stack developer. 2025–26 Cognitus, full stack intern. 2026 Northeastern, M.S. computer science."></picture>
 
