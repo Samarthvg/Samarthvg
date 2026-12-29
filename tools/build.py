@@ -181,33 +181,47 @@ def footer(theme):
     return svg(W, H, "".join(parts), "")
 
 
-# Logos are Simple Icons (CC0), saved in tools/icons. Order is roughly how
-# much of the work above each one carries.
+# Logos are Simple Icons (CC0), saved in tools/icons. Grouped by what each
+# tool is for, so the card says how the stack fits together, and every logo
+# carries its name, since several are not recognisable on their own.
 STACK = [
-    ("python", "Python"), ("typescript", "TypeScript"), ("javascript", "JavaScript"),
-    ("react", "React"), ("nodedotjs", "Node.js"), ("fastapi", "FastAPI"),
-    ("pytorch", "PyTorch"), ("tensorflow", "TensorFlow"), ("langchain", "LangChain"),
-    ("postgresql", "PostgreSQL"), ("mongodb", "MongoDB"), ("docker", "Docker"),
-    ("googlecloud", "Google Cloud"), ("amazonwebservices", "AWS"), ("cloudflare", "Cloudflare"),
-    ("git", "Git"),
+    ("LANGUAGES", [("python", "Python"), ("typescript", "TypeScript"), ("javascript", "JavaScript")]),
+    ("WEB", [("react", "React"), ("nodedotjs", "Node.js"), ("fastapi", "FastAPI")]),
+    ("ML / AI", [("pytorch", "PyTorch"), ("tensorflow", "TensorFlow"), ("langchain", "LangChain")]),
+    ("DATA", [("postgresql", "PostgreSQL"), ("mongodb", "MongoDB")]),
+    ("CLOUD", [
+        ("docker", "Docker"), ("googlecloud", "Google Cloud"),
+        ("amazonwebservices", "AWS"), ("cloudflare", "Cloudflare"),
+    ]),
 ]
 ICONS = Path(__file__).resolve().parent / "icons"
 
 
 def stack(theme):
     p = PALETTES[theme]
-    W, H, pad, icon = 840, 56, 26, 20
-    cell = (W - 2 * pad) / len(STACK)
+    W, pad, row, icon, size = 840, 24, 26, 15, 13.5
+    H = 2 * pad + row * len(STACK) - (row - icon)
+    label_w = max(MONO.measure(g, 10.5, 0.14) for g, _ in STACK) + 28
+    # Shared column widths keep the rows aligned. Names are measured against
+    # Segoe UI; the margin absorbs wider system fonts.
+    item = lambda name: icon + 7 + SANS.measure(name, size) * 1.08 + 28
+    cols = [max(item(t[c][1]) for _, t in STACK if c < len(t)) for c in range(max(len(t) for _, t in STACK))]
     parts = [card(p, W, H, radius=14)]
-    for i, (slug, _) in enumerate(STACK):
-        d = re.search(r' d="([^"]+)"', (ICONS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
-        x = pad + i * cell + (cell - icon) / 2
-        y = (H - icon) / 2
-        parts.append(
-            f'<path transform="translate({num(x)} {num(y)}) scale({icon / 24})" d="{d}" '
-            f'fill="{p["accent"] if i < 3 else p["bone"]}" fill-opacity="{1 if i < 3 else 0.8}"/>'
-        )
-    return svg(W, H, "".join(parts), "Stack: " + ", ".join(n for _, n in STACK))
+    for r, (group, tools) in enumerate(STACK):
+        y = pad + r * row
+        parts.append(text(MONO, group, 10.5, pad, y + icon - 3, p["muted"], tracking=0.14))
+        x = pad + label_w
+        for c, (slug, name) in enumerate(tools):
+            d = re.search(r' d="([^"]+)"', (ICONS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
+            parts.append(
+                f'<path transform="translate({num(x)} {num(y)}) scale({icon / 24})" d="{d}" '
+                f'fill="{p["bone"]}" fill-opacity="0.8"/>'
+            )
+            parts.append(text(SANS, name, size, x + icon + 7, y + icon - 2, p["bone"]))
+            x += cols[c]
+        assert x < W - pad, f"{group} row overflows"
+    title = "Stack. " + " ".join(f"{'ML and AI' if g == 'ML / AI' else g.capitalize()}: {', '.join(n for _, n in t)}." for g, t in STACK)
+    return svg(W, H, "".join(parts), title)
 
 
 TIMELINE = [
