@@ -41,6 +41,7 @@ PALETTES = {
         "graph_empty": "#21262D",
         # One hue for the weekly bars; bar height alone carries the count.
         "bar": "#26A641",
+        "brown": "#B39A85",
     },
     "light": {
         "ink": "#F6F8FA",
@@ -55,6 +56,7 @@ PALETTES = {
         "graph": ("#9BE9A8", "#40C463", "#30A14E", "#216E39"),
         "graph_empty": "#EFF2F5",
         "bar": "#2DA44E",
+        "brown": "#4A3C33",
     },
 }
 

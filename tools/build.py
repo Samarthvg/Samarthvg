@@ -203,9 +203,7 @@ def does(theme):
         assert start + width * 1.08 < W, f"{line} overflows"
         parts.append(
             f'<g class="line" style="animation-delay:{i * HOLD}s;opacity:{1 if i == 0 else 0}">'
-            + text(SANS, line, size, start, base, p["bone"])
-            + f'<rect class="bar" style="animation-delay:{i * HOLD}s" x="{num(start)}" y="{base + 10}" '
-              f'width="{num(width)}" height="1.5" rx=".75" fill="{p["accent"]}"/></g>'
+            + text(SANS, line, size, start, base, p["brown"]) + "</g>"
         )
     cycle = HOLD * len(DOES)
     share = 100 / len(DOES)
@@ -213,8 +211,6 @@ def does(theme):
         f".line{{animation:show {cycle}s ease-in-out infinite both}}"
         f"@keyframes show{{0%{{opacity:0;transform:translateY(6px)}}{share * .12:.1f}%{{opacity:1;transform:none}}"
         f"{share * .88:.1f}%{{opacity:1;transform:none}}{share:.1f}%,100%{{opacity:0;transform:translateY(-6px)}}}}"
-        f".bar{{animation:fill {cycle}s linear infinite both;transform-box:fill-box;transform-origin:left}}"
-        f"@keyframes fill{{0%{{transform:scaleX(0)}}{share:.1f}%,100%{{transform:scaleX(1)}}}}"
     )
     title = "I build " + " I build ".join(DOES)
     return svg(W, H, "".join(parts), title, style)
