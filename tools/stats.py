@@ -19,7 +19,7 @@ import os
 import urllib.request
 from collections import Counter
 
-from svgkit import MONO, MONO_MED, OUT, PALETTES, SANS_LIGHT, card, num, svg, text
+from svgkit import MONO, MONO_MED, PALETTES, SANS_LIGHT, card, num, publish, svg, text
 
 LOGIN = os.environ.get("STATS_LOGIN", "Samarthvg")
 WEEKS = 16
@@ -211,7 +211,7 @@ def main():
     token = os.environ.get("GH_TOKEN") or os.environ["GITHUB_TOKEN"]
     s = fetch(token)
     for theme in PALETTES:
-        (OUT / f"activity-{theme}.svg").write_text(activity(theme, s), encoding="utf-8")
+        publish(f"activity-{theme}", activity(theme, s))
     print(json.dumps({k: v for k, v in s.items() if k != "weekly"}))
 
 

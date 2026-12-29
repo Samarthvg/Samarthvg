@@ -14,8 +14,8 @@ Colours are GitHub's own Primer palette (see svgkit.py).
 import random
 
 from svgkit import (
-    MONO, MONO_MED, MONO_STACK, OUT, PALETTES, SANS, SANS_SEMI, SANS_STACK,
-    num, ridge, ridge_path, svg, text,
+    MONO, MONO_MED, MONO_STACK, PALETTES, SANS, SANS_SEMI, SANS_STACK,
+    num, publish, ridge, ridge_path, svg, text,
 )
 
 
@@ -232,15 +232,10 @@ def timeline(theme):
 
 def main():
     for theme in PALETTES:
-        files = {
-            f"banner-{theme}.svg": banner(theme),
-            f"footer-{theme}.svg": footer(theme),
-            f"timeline-{theme}.svg": timeline(theme),
-            f"does-{theme}.svg": does(theme),
-        }
-        for name, body in files.items():
-            (OUT / name).write_text(body, encoding="utf-8")
-    print("wrote", len(list(OUT.glob("*.svg"))), "svgs")
+        publish(f"banner-{theme}", banner(theme))
+        publish(f"footer-{theme}", footer(theme))
+        publish(f"timeline-{theme}", timeline(theme))
+        publish(f"does-{theme}", does(theme))
 
 
 if __name__ == "__main__":

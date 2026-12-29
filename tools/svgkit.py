@@ -13,8 +13,10 @@ few percent, so everything placed after measured text leaves room for that.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import random
+import re
 from functools import lru_cache
 from html import escape
 from pathlib import Path
@@ -22,6 +24,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 OUT.mkdir(exist_ok=True)
+README = ROOT / "README.md"
+
+
+def publish(name: str, body: str) -> None:
+    """Write assets/<name>.<hash>.svg and point the README at it.
+
+    GitHub's image server caches each file for minutes after every fetch, so a
+    changed image under the same name can stay stale. A content hash in the
+    name gives each version its own address; unchanged art keeps its name.
+    """
+    data = body.encode("utf-8")
+    fresh = f"{name}.{hashlib.sha256(data).hexdigest()[:8]}.svg"
+    for old in [*OUT.glob(f"{name}.svg"), *OUT.glob(f"{name}.????????.svg")]:
+        if old.name != fresh:
+            old.unlink()
+    (OUT / fresh).write_bytes(data)
+    readme = README.read_bytes().decode("utf-8")
+    pattern = rf"assets/{re.escape(name)}(?:\.[0-9a-f]{{8}})?\.svg"
+    if not re.search(pattern, readme):
+        raise SystemExit(f"README does not reference {name}")
+    README.write_bytes(re.sub(pattern, f"assets/{fresh}", readme).encode("utf-8"))
 
 # GitHub's own Primer colours, so the art sits in the page instead of on it,
 # with a charcoal brown accent. On dark it is lifted to the same hue so it
