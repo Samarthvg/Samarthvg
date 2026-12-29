@@ -154,14 +154,31 @@ def does(theme):
     W, H, x, base, size = 840, 52, 6, 30, 22
     lead = "I build"
     start = x + SANS.measure(lead, size) * 1.08 + 8
-    parts = [text(SANS, lead, size, x, base, p["muted"])]
+    # A soft band of light sweeps across each line once while it is up, so the
+    # line reads as live. One gradient serves every line: it repeats every HOLD
+    # seconds, in step with the lines' own cycle.
+    widest = max(SANS.measure(line, size) for line in DOES) * 1.08
+    band = 90
+    glow = p["bone"] if theme == "dark" else "#B5A89E"  # light: a pale warm grey
+    parts = [
+        f'<defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" '
+        f'x1="{num(start - band)}" y1="0" x2="{num(start + band)}" y2="0">'
+        f'<stop offset="0" stop-color="{p["accent"]}"/>'
+        f'<stop offset=".5" stop-color="{glow}"/>'
+        f'<stop offset="1" stop-color="{p["accent"]}"/>'
+        f'<animateTransform attributeName="gradientTransform" type="translate" '
+        f'values="{-band} 0;{num(widest + band)} 0;{num(widest + band)} 0" keyTimes="0;.55;1" '
+        f'dur="{HOLD}s" begin="{HOLD * 0.1:.1f}s" repeatCount="indefinite"/>'
+        f'</linearGradient></defs>',
+        text(SANS, lead, size, x, base, p["muted"]),
+    ]
     for i, line in enumerate(DOES):
         width = SANS.measure(line, size)
         # Measured against Segoe UI; the margin absorbs wider system fonts.
         assert start + width * 1.08 < W, f"{line} overflows"
         parts.append(
             f'<g class="line" style="animation-delay:{i * HOLD}s;opacity:{1 if i == 0 else 0}">'
-            + text(SANS, line, size, start, base, p["accent"]) + "</g>"
+            + text(SANS, line, size, start, base, "url(#shine)") + "</g>"
         )
     cycle = HOLD * len(DOES)
     share = 100 / len(DOES)
