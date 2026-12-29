@@ -203,7 +203,7 @@ def does(theme):
         assert start + width * 1.08 < W, f"{line} overflows"
         parts.append(
             f'<g class="line" style="animation-delay:{i * HOLD}s;opacity:{1 if i == 0 else 0}">'
-            + text(SANS, line, size, start, base, p["brown"]) + "</g>"
+            + text(SANS, line, size, start, base, p["accent"]) + "</g>"
         )
     cycle = HOLD * len(DOES)
     share = 100 / len(DOES)

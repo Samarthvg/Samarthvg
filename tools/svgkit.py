@@ -23,40 +23,40 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 OUT.mkdir(exist_ok=True)
 
-# GitHub's own Primer colours, so the art sits in the page instead of on it.
+# GitHub's own Primer colours, so the art sits in the page instead of on it,
+# with a charcoal brown accent. On dark it is lifted to the same hue so it
+# stays readable (7:1 on GitHub's dark canvas, 8:1 on white in light).
 # "ink" is the card surface (canvas.subtle), one step off the page itself.
 PALETTES = {
     "dark": {
         "ink": "#161B22",
         "bone": "#E6EDF3",
         "muted": "#9198A1",
-        "accent": "#4493F8",
+        "accent": "#B39A85",
         "accent2": "#3FB950",
         "line": "#3D444D",
         "line_op": 1,
         "head_text": "#E6EDF3",
-        "head_accent": "#4493F8",
+        "head_accent": "#B39A85",
         # Contribution-graph greens, lightest to strongest.
         "graph": ("#0E4429", "#006D32", "#26A641", "#39D353"),
         "graph_empty": "#21262D",
         # One hue for the weekly bars; bar height alone carries the count.
         "bar": "#26A641",
-        "brown": "#B39A85",
     },
     "light": {
         "ink": "#F6F8FA",
         "bone": "#1F2328",
         "muted": "#59636E",
-        "accent": "#0969DA",
+        "accent": "#5E4A3C",
         "accent2": "#1A7F37",
         "line": "#D1D9E0",
         "line_op": 1,
         "head_text": "#1F2328",
-        "head_accent": "#0969DA",
+        "head_accent": "#5E4A3C",
         "graph": ("#9BE9A8", "#40C463", "#30A14E", "#216E39"),
         "graph_empty": "#EFF2F5",
         "bar": "#2DA44E",
-        "brown": "#4A3C33",
     },
 }
 
