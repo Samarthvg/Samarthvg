@@ -1,7 +1,7 @@
 <a href="https://samarthvg.github.io/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.206bdfb0.svg">
-    <img src="assets/banner-light.403c77d6.svg" width="100%" alt="Samarth Galchar. Software engineer, ML and generative AI. Boston, MA. Open to full-time roles. M.S. CS, Northeastern 2026.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.0be93ea2.svg">
+    <img src="assets/banner-light.ebc704a1.svg" width="100%" alt="Samarth Galchar. Software engineer, ML and generative AI. Boston, MA. Open to full-time roles. M.S. CS, Northeastern 2026.">
   </picture>
 </a>
 

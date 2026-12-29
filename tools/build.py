@@ -14,7 +14,7 @@ Colours are GitHub's own Primer palette (see svgkit.py).
 import random
 
 from svgkit import (
-    MONO_MED, PALETTES, SANS, SANS_SEMI, SANS_STACK,
+    MONO_MED, MONO_STACK, PALETTES, SANS, SANS_SEMI, SANS_STACK,
     num, publish, ridge, ridge_path, svg, text,
 )
 
@@ -94,13 +94,15 @@ def banner(theme):
     parts.append(text(SANS, "Full-stack products and applied machine learning.", 17, pad, 122, p["muted"]))
 
     # Status line with a breathing dot.
-    sy = 160
-    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 5}" r="7" fill="{p["accent"]}" class="halo"/>')
-    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 5}" r="4" fill="{p["accent"]}"/>')
+    # Small tracked capitals, at the size this line had when the banner was
+    # drawn at 1280 and scaled down (12.5px there); kept small by choice.
+    sy = 158
+    parts.append(f'<circle cx="{pad + 3}" cy="{sy - 3}" r="4.6" fill="{p["accent"]}" class="halo"/>')
+    parts.append(f'<circle cx="{pad + 3}" cy="{sy - 3}" r="2.6" fill="{p["accent"]}"/>')
     parts.append(
-        f'<text x="{pad + 20}" y="{sy}" font-family="{SANS_STACK}" font-size="16">'
-        f'<tspan font-weight="600" fill="{p["bone"]}">Open to full-time roles</tspan>'
-        f'<tspan fill="{p["muted"]}"> · M.S. CS, Northeastern &#8217;26</tspan></text>'
+        f'<text x="{pad + 13}" y="{sy}" font-family="{MONO_STACK}" font-size="8.2" letter-spacing="1.3">'
+        f'<tspan font-weight="600" fill="{p["bone"]}">OPEN TO FULL-TIME ROLES</tspan>'
+        f'<tspan fill="{p["muted"]}"> · M.S. CS, NORTHEASTERN &#8217;26</tspan></text>'
     )
 
 
