@@ -192,7 +192,7 @@ def does(theme):
 
 
 TIMELINE = [
-    ("2020", "Charotar Univ.", "B.TECH COMPUTER ENGINEERING"),
+    ("2020", "CHARUSAT", "B.TECH COMPUTER ENGINEERING"),
     ("2022–23", "Simform", "FULL STACK DEVELOPER"),
     ("2025–26", "Cognitus", "FULL STACK INTERN"),
     ("2026", "Northeastern", "M.S. COMPUTER SCIENCE"),
