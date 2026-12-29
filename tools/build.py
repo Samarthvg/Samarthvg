@@ -1,5 +1,5 @@
-"""Render the profile's SVG assets: the banner, section headings, link pills
-and the footer, each in a dark and a light variant.
+"""Render the profile's SVG assets: the banner, the "I build" line, the
+timeline and the footer, each in a dark and a light variant.
 
 Text uses GitHub's own system font stacks (see svgkit.py), so the art reads
 as part of the page rather than pasted onto it.
@@ -12,11 +12,10 @@ Colours are GitHub's own Primer palette (see svgkit.py).
 """
 
 import random
-from pathlib import Path
 
 from svgkit import (
     MONO, MONO_MED, MONO_STACK, OUT, PALETTES, SANS, SANS_SEMI, SANS_STACK,
-    card, num, ridge, ridge_path, svg, text,
+    num, ridge, ridge_path, svg, text,
 )
 
 
@@ -114,47 +113,6 @@ def banner(theme):
         "@keyframes sway{to{transform:translateX(-18px)}}"
     )
     return svg(W, H, "".join(parts), "Samarth Galchar, software engineer, ML and generative AI", style)
-
-
-def heading(theme, index, title):
-    p = PALETTES[theme]
-    # 840 wide is roughly GitHub's README column, so on desktop the heading
-    # draws near 1:1, and on a phone it shrinks far less than a 1280 one would.
-    W, H = 840, 46
-    base = 32
-    parts = []
-    parts.append(text(MONO_MED, index, 12, 0, base - 1, p["head_accent"], tracking=0.1))
-    parts.append(text(SANS_SEMI, title, 20, 28, base, p["head_text"]))
-    # Measured against Segoe UI; the margin absorbs wider system fonts.
-    x = 28 + SANS_SEMI.measure(title, 20) * 1.08 + 16
-    parts.append(
-        f'<line x1="{num(x)}" y1="{base - 7}" x2="{W}" y2="{base - 7}" '
-        f'stroke="{p["head_text"]}" stroke-opacity="{0.22 if theme == "dark" else 0.25}" stroke-width="1"/>'
-    )
-    parts.append(f'<circle cx="{num(x)}" cy="{base - 7}" r="2.5" fill="{p["head_accent"]}"/>')
-    return svg(W, H, "".join(parts), title)
-
-
-def pill(theme, label):
-    p = PALETTES[theme]
-    size, track, side = 12, 0.14, 18
-    text_w = MONO_MED.measure(label, size, track)
-    arrow = 9
-    W = int(text_w + arrow + 10 + 2 * side)
-    H = 34
-    parts = [
-        # Outline only, in the same hairline as the cards, so the links read as
-        # part of the page rather than as buttons shouting for attention.
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="{(H - 1) / 2}" '
-        f'fill="none" stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>'
-    ]
-    parts.append(text(MONO_MED, label, size, side, H / 2 + 4, p["bone"], tracking=track))
-    ax = side + text_w + 10
-    parts.append(
-        f'<path d="M{num(ax)} {H / 2 + 4.5}L{num(ax + 9)} {H / 2 - 4.5}M{num(ax + 2)} {H / 2 - 4.5}H{num(ax + 9)}V{H / 2 + 2.5}" '
-        f'fill="none" stroke="{p["muted"]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
-    )
-    return svg(W, H, "".join(parts), label)
 
 
 def footer(theme):
@@ -255,18 +213,7 @@ def timeline(theme):
     return svg(W, H, "".join(parts), title, style)
 
 
-SECTIONS = [
-    ("experience", "01", "Path so far"),
-    ("activity", "02", "On GitHub"),
-    ("listening", "03", "Listening"),
-]
-
-PILLS = [("portfolio", "PORTFOLIO"), ("linkedin", "LINKEDIN"), ("resume", "RÉSUMÉ")]
-
-
 def main():
-    for old in [*OUT.glob("h-*.svg"), *OUT.glob("stack-*.svg"), *OUT.glob("ai-*.svg")]:
-        old.unlink()
     for theme in PALETTES:
         files = {
             f"banner-{theme}.svg": banner(theme),
@@ -274,10 +221,6 @@ def main():
             f"timeline-{theme}.svg": timeline(theme),
             f"does-{theme}.svg": does(theme),
         }
-        for slug, idx, title in SECTIONS:
-            files[f"h-{slug}-{theme}.svg"] = heading(theme, idx, title)
-        for slug, label in PILLS:
-            files[f"pill-{slug}-{theme}.svg"] = pill(theme, label)
         for name, body in files.items():
             (OUT / name).write_text(body, encoding="utf-8")
     print("wrote", len(list(OUT.glob("*.svg"))), "svgs")
