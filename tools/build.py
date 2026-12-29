@@ -199,27 +199,30 @@ ICONS = Path(__file__).resolve().parent / "icons"
 
 def stack(theme):
     p = PALETTES[theme]
-    W, pad, row, icon, size = 840, 24, 26, 15, 13.5
-    H = 2 * pad + row * len(STACK) - (row - icon)
-    label_w = max(MONO.measure(g, 10.5, 0.14) for g, _ in STACK) + 28
-    # Shared column widths keep the rows aligned. Names are measured against
-    # Segoe UI; the margin absorbs wider system fonts.
-    item = lambda name: icon + 7 + SANS.measure(name, size) * 1.08 + 28
-    cols = [max(item(t[c][1]) for _, t in STACK if c < len(t)) for c in range(max(len(t) for _, t in STACK))]
+    W, pad, icon, size, row = 840, 26, 15, 13, 25
+    depth = max(len(t) for _, t in STACK)
+    first = pad + 40  # baseline row of the first tool, under the area label
+    H = first + (depth - 1) * row + pad
+    col = (W - 2 * pad) / len(STACK)
     parts = [card(p, W, H, radius=14)]
-    for r, (group, tools) in enumerate(STACK):
-        y = pad + r * row
-        parts.append(text(MONO, group, 10.5, pad, y + icon - 3, p["muted"], tracking=0.14))
-        x = pad + label_w
-        for c, (slug, name) in enumerate(tools):
+    for c, (group, tools) in enumerate(STACK):
+        x = pad + c * col + (16 if c else 0)
+        if c:
+            parts.append(
+                f'<line x1="{num(pad + c * col)}" y1="{pad}" x2="{num(pad + c * col)}" y2="{num(H - pad)}" '
+                f'stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>'
+            )
+        parts.append(text(MONO, group, 10.5, x, pad + 10, p["muted"], tracking=0.14))
+        for r, (slug, name) in enumerate(tools):
+            y = first + r * row  # text baseline
             d = re.search(r' d="([^"]+)"', (ICONS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
             parts.append(
-                f'<path transform="translate({num(x)} {num(y)}) scale({icon / 24})" d="{d}" '
-                f'fill="{p["bone"]}" fill-opacity="0.8"/>'
+                f'<path transform="translate({num(x)} {num(y - icon + 2)}) scale({icon / 24})" d="{d}" '
+                f'fill="{p["bone"]}" fill-opacity="0.75"/>'
             )
-            parts.append(text(SANS, name, size, x + icon + 7, y + icon - 2, p["bone"]))
-            x += cols[c]
-        assert x < W - pad, f"{group} row overflows"
+            parts.append(text(SANS, name, size, x + icon + 8, y, p["bone"]))
+            # Measured against Segoe UI; the margin absorbs wider system fonts.
+            assert icon + 8 + SANS.measure(name, size) * 1.1 < col - 24, f"{name} overflows"
     title = "Stack. " + " ".join(f"{'ML and AI' if g == 'ML / AI' else g.capitalize()}: {', '.join(n for _, n in t)}." for g, t in STACK)
     return svg(W, H, "".join(parts), title)
 
