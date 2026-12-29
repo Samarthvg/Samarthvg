@@ -109,7 +109,7 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     underneath."""
     parts = []
     tick = nice_ceiling(max((n for _, n in weekly), default=0) or 1)
-    label_w = MONO.measure(f"{tick:,}", 11) + 8
+    label_w = MONO.measure(f"{tick:,}", 10) + 8
     plot_l = left + label_w
     gap = 4
     slot = (right - plot_l + gap) / len(weekly)
@@ -117,9 +117,9 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     scale = (base - top) / tick
 
     # Gridline at the round tick, and the baseline, both hairlines.
-    parts.append(text(MONO, f"{tick:,}", 11, left, top + 4, p["muted"]))
+    parts.append(text(MONO, f"{tick:,}", 10, left, top + 4, p["muted"]))
     parts.append(f'<line x1="{num(plot_l)}" y1="{top}" x2="{num(right)}" y2="{top}" stroke="{p["line"]}"/>')
-    parts.append(text(MONO, "0", 11, left, base + 4, p["muted"]))
+    parts.append(text(MONO, "0", 10, left, base + 4, p["muted"]))
 
     peak_i = max(range(len(weekly)), key=lambda i: weekly[i][1])
     prev_month, months = None, []
@@ -138,7 +138,7 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
         # Label only the busiest week and the current one, so the numbers stay
         # few enough to mean something.
         if n and (i == peak_i or i == len(weekly) - 1):
-            parts.append(text(MONO_MED, str(n), 11.5, x + bw / 2, base - n * scale - 7, p["bone"], anchor="middle"))
+            parts.append(text(MONO_MED, str(n), 10.5, x + bw / 2, base - n * scale - 6, p["bone"], anchor="middle"))
         if start[:7] != prev_month:
             months.append((x, dt.date.fromisoformat(start).strftime("%b").upper()))
             prev_month = start[:7]
@@ -147,18 +147,18 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     if len(months) > 1 and months[1][0] - months[0][0] < 2 * slot:
         months.pop(0)
     for x, label in months:
-        parts.append(text(MONO, label, 10.5, x, base + 20, p["muted"], tracking=0.08))
+        parts.append(text(MONO, label, 9.5, x, base + 17, p["muted"], tracking=0.08))
     parts.append(f'<line x1="{num(plot_l)}" y1="{base}" x2="{num(right)}" y2="{base}" stroke="{p["muted"]}" stroke-opacity="0.6"/>')
     return "".join(parts)
 
 
 def activity(theme: str, s: dict) -> str:
     p = PALETTES[theme]
-    W, H = 840, 350
+    W, H = 840, 264
     parts = [card(p, W, H)]
     split = 452
     parts.append(
-        f'<line x1="{split}" y1="28" x2="{split}" y2="{H - 28}" stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>'
+        f'<line x1="{split}" y1="24" x2="{split}" y2="{H - 24}" stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>'
     )
 
     # Left: three figures, then weekly bars.
@@ -168,36 +168,36 @@ def activity(theme: str, s: dict) -> str:
         (f'{s["best_week"]:,}', "BUSIEST WEEK"),
         (str(s["repos"]), "REPOS COMMITTED TO"),
     ]
-    parts.append(text(MONO, "CONTRIBUTIONS", 12.5, x0, 52, p["muted"], tracking=0.14))
+    parts.append(text(MONO, "CONTRIBUTIONS", 11, x0, 42, p["muted"], tracking=0.14))
     col = (split - 2 * x0) / 3
     for i, (figure, label) in enumerate(figures):
         x = x0 + i * col
-        parts.append(text(SANS_LIGHT, figure, 50, x - 2, 118, p["accent"]))
-        parts.append(text(MONO, label, 11, x, 144, p["bone"], tracking=0.1))
+        parts.append(text(SANS_LIGHT, figure, 36, x - 1, 88, p["accent"]))
+        parts.append(text(MONO, label, 10, x, 108, p["bone"], tracking=0.1))
 
-    parts.append(text(MONO, f"PER WEEK, LAST {WEEKS} WEEKS", 12.5, x0, 196, p["muted"], tracking=0.14))
-    parts.append(weekly_bars(p, s["weekly"], left=x0, right=split - x0, top=222, base=300))
+    parts.append(text(MONO, f"PER WEEK, LAST {WEEKS} WEEKS", 11, x0, 146, p["muted"], tracking=0.14))
+    parts.append(weekly_bars(p, s["weekly"], left=x0, right=split - x0, top=168, base=222))
 
     # Right: languages by share of code.
     rx = split + 36
     rw = W - rx - 32
-    parts.append(text(MONO, "LANGUAGES", 12.5, rx, 52, p["muted"], tracking=0.14))
-    row = 46
+    parts.append(text(MONO, "LANGUAGES", 11, rx, 42, p["muted"], tracking=0.14))
+    row = 34
     top_share = s["languages"][0][1] if s["languages"] else 1
     for i, (name, share, colour) in enumerate(s["languages"]):
-        y = 96 + i * row
-        parts.append(text(MONO_MED, name, 14, rx, y, p["bone"], tracking=0.02))
-        parts.append(text(MONO, f"{share * 100:.0f}%", 14, rx + rw, y, p["muted"], anchor="end"))
+        y = 76 + i * row
+        parts.append(text(MONO_MED, name, 12.5, rx, y, p["bone"], tracking=0.02))
+        parts.append(text(MONO, f"{share * 100:.0f}%", 12.5, rx + rw, y, p["muted"], anchor="end"))
         parts.append(
-            f'<rect x="{rx}" y="{y + 10}" width="{num(rw)}" height="5" rx="2.5" fill="{p["bone"]}" fill-opacity="0.1"/>'
+            f'<rect x="{rx}" y="{y + 8}" width="{num(rw)}" height="4" rx="2" fill="{p["bone"]}" fill-opacity="0.1"/>'
         )
         parts.append(
-            f'<rect x="{rx}" y="{y + 10}" width="{num(max(5, rw * share / top_share))}" height="5" rx="2.5" '
+            f'<rect x="{rx}" y="{y + 8}" width="{num(max(4, rw * share / top_share))}" height="4" rx="2" '
             f'fill="{colour or p["accent"]}"/>'
         )
 
     stamp = dt.date.fromisoformat(s["as_of"]).strftime("UPDATED %d %b %Y").upper()
-    parts.append(text(MONO, stamp, 10.5, W - 32, H - 22, p["muted"], tracking=0.14, anchor="end", opacity=0.8))
+    parts.append(text(MONO, stamp, 9.5, W - 32, H - 18, p["muted"], tracking=0.14, anchor="end", opacity=0.8))
 
     langs = ", ".join(f"{n} {sh * 100:.0f}%" for n, sh, _ in s["languages"])
     title = (
