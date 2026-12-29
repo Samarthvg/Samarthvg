@@ -183,10 +183,10 @@ def footer(theme):
 # What I do, as one line: "I build" and then each kind of work in turn. No
 # panel, so it reads as a sentence on the page rather than another widget.
 DOES = [
-    "Q&A over a team's own documents, with sources.",
+    "chatbots that answer from your documents and cite them.",
     "LLM agents that plan, use tools and remember.",
     "deep learning models, trained on real data.",
-    "the full app around the model: APIs, web, cloud.",
+    "full-stack apps that put AI in front of real users.",
 ]
 HOLD = 4  # seconds each line stays up
 

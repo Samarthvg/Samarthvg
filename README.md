@@ -5,7 +5,7 @@
   </picture>
 </a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/does-dark.svg"><img src="assets/does-light.svg" width="100%" alt="I build Q&amp;A over a team&#x27;s own documents, with sources. I build LLM agents that plan, use tools and remember. I build deep learning models, trained on real data. I build the full app around the model: APIs, web, cloud."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/does-dark.svg"><img src="assets/does-light.svg" width="100%" alt="I build chatbots that answer from your documents and cite them. I build LLM agents that plan, use tools and remember. I build deep learning models, trained on real data. I build full-stack apps that put AI in front of real users."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/timeline-dark.svg"><img src="assets/timeline-light.svg" width="100%" alt="2020 Charotar University, B.Tech computer engineering. 2022–23 Simform, full stack developer. 2025–26 Cognitus, full stack intern. 2026 Northeastern, M.S. computer science."></picture>
 
