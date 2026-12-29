@@ -158,8 +158,8 @@ def does(theme):
     # line reads as live. One gradient serves every line: it repeats every HOLD
     # seconds, in step with the lines' own cycle.
     widest = max(SANS.measure(line, size) for line in DOES) * 1.08
-    band = 90
-    glow = p["bone"] if theme == "dark" else "#B5A89E"  # light: a pale warm grey
+    band = 120
+    glow = "#E0AE6E" if theme == "dark" else "#B8833F"  # warm amber, like lamplight
     parts = [
         f'<defs><linearGradient id="shine" gradientUnits="userSpaceOnUse" '
         f'x1="{num(start - band)}" y1="0" x2="{num(start + band)}" y2="0">'
@@ -167,8 +167,8 @@ def does(theme):
         f'<stop offset=".5" stop-color="{glow}"/>'
         f'<stop offset="1" stop-color="{p["accent"]}"/>'
         f'<animateTransform attributeName="gradientTransform" type="translate" '
-        f'values="{-band} 0;{num(widest + band)} 0;{num(widest + band)} 0" keyTimes="0;.55;1" '
-        f'dur="{HOLD}s" begin="{HOLD * 0.1:.1f}s" repeatCount="indefinite"/>'
+        f'values="{-band} 0;{num(widest + band)} 0;{num(widest + band)} 0" keyTimes="0;.82;1" '
+        f'dur="{HOLD}s" begin="{HOLD * 0.08:.2f}s" repeatCount="indefinite"/>'
         f'</linearGradient></defs>',
         text(SANS, lead, size, x, base, p["muted"]),
     ]
