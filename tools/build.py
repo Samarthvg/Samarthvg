@@ -12,7 +12,6 @@ Colours are GitHub's own Primer palette (see svgkit.py).
 """
 
 import random
-import re
 from pathlib import Path
 
 from svgkit import (
@@ -181,49 +180,57 @@ def footer(theme):
     return svg(W, H, "".join(parts), "")
 
 
-# Logos are Simple Icons (CC0), saved in tools/icons. Grouped by what each
-# tool is for, so the card says how the stack fits together, and every logo
-# carries its name, since several are not recognisable on their own.
-STACK = [
-    ("LANGUAGES", [("python", "Python"), ("typescript", "TypeScript"), ("javascript", "JavaScript")]),
-    ("WEB", [("react", "React"), ("nodedotjs", "Node.js"), ("fastapi", "FastAPI")]),
-    ("ML / AI", [("pytorch", "PyTorch"), ("tensorflow", "TensorFlow"), ("langchain", "LangChain")]),
-    ("DATA", [("postgresql", "PostgreSQL"), ("mongodb", "MongoDB")]),
-    ("CLOUD", [
-        ("docker", "Docker"), ("googlecloud", "Google Cloud"),
-        ("amazonwebservices", "AWS"), ("cloudflare", "Cloudflare"),
-    ]),
+# What I can do with AI, one column each: the work, where I did it, and the
+# tools. Every claim points at a project someone can open and check.
+SKILLS = [
+    ("RAG", "Answers grounded in your own documents, with sources.",
+     "CramRAG, AIthlete", "LangChain · pgvector"),
+    ("AGENTS", "Multi-step LLM agents that use tools and keep state.",
+     "AIthlete, Onward", "LangGraph · Postgres"),
+    ("MODELS", "Deep learning models, trained and evaluated on real data.",
+     "Stem separation", "PyTorch · torchaudio"),
+    ("PRODUCT", "The app around the model: APIs, web, cloud and CI.",
+     "Simform, Cognitus", "React · FastAPI · Docker"),
 ]
-ICONS = Path(__file__).resolve().parent / "icons"
 
 
-def stack(theme):
+def wrap(font, s, size, width):
+    lines, line = [], ""
+    for word in s.split():
+        trial = f"{line} {word}".strip()
+        # Measured against Segoe UI; the margin absorbs wider system fonts.
+        if line and font.measure(trial, size) * 1.08 > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + [line]
+
+
+def skills(theme):
     p = PALETTES[theme]
-    W, pad, icon, size, row = 840, 26, 15, 13, 25
-    depth = max(len(t) for _, t in STACK)
-    first = pad + 40  # baseline row of the first tool, under the area label
-    H = first + (depth - 1) * row + pad
-    col = (W - 2 * pad) / len(STACK)
+    W, pad, gap, size, lead = 840, 26, 18, 14, 20
+    col = (W - 2 * pad) / len(SKILLS)
+    inner = col - 2 * gap
+    wrapped = [wrap(SANS, what, size, inner) for _, what, _, _ in SKILLS]
+    depth = max(len(w) for w in wrapped)
+    top = pad + 40                     # first line of the claim
+    built = top + depth * lead + 8     # where it was done
+    tools = built + 20                 # tools used
+    H = tools + pad - 4
     parts = [card(p, W, H, radius=14)]
-    for c, (group, tools) in enumerate(STACK):
-        x = pad + c * col + (16 if c else 0)
+    for c, ((label, _, where, used), lines) in enumerate(zip(SKILLS, wrapped)):
+        x = pad + c * col + (gap if c else 0) - (0 if c else 0)
         if c:
-            parts.append(
-                f'<line x1="{num(pad + c * col)}" y1="{pad}" x2="{num(pad + c * col)}" y2="{num(H - pad)}" '
-                f'stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>'
-            )
-        parts.append(text(MONO, group, 10.5, x, pad + 10, p["muted"], tracking=0.14))
-        for r, (slug, name) in enumerate(tools):
-            y = first + r * row  # text baseline
-            d = re.search(r' d="([^"]+)"', (ICONS / f"{slug}.svg").read_text(encoding="utf-8")).group(1)
-            parts.append(
-                f'<path transform="translate({num(x)} {num(y - icon + 2)}) scale({icon / 24})" d="{d}" '
-                f'fill="{p["bone"]}" fill-opacity="0.75"/>'
-            )
-            parts.append(text(SANS, name, size, x + icon + 8, y, p["bone"]))
-            # Measured against Segoe UI; the margin absorbs wider system fonts.
-            assert icon + 8 + SANS.measure(name, size) * 1.1 < col - 24, f"{name} overflows"
-    title = "Stack. " + " ".join(f"{'ML and AI' if g == 'ML / AI' else g.capitalize()}: {', '.join(n for _, n in t)}." for g, t in STACK)
+            lx = num(pad + c * col)
+            parts.append(f'<line x1="{lx}" y1="{pad}" x2="{lx}" y2="{num(H - pad)}" '
+                         f'stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>')
+        parts.append(text(MONO_MED, label, 10.5, x, pad + 10, p["accent"], tracking=0.14))
+        for i, line in enumerate(lines):
+            parts.append(text(SANS, line, size, x, top + i * lead, p["bone"]))
+        parts.append(text(SANS_SEMI, where, 12.5, x, built, p["muted"]))
+        parts.append(text(MONO, used, 10, x, tools, p["muted"]))
+    title = "What I do with AI. " + " ".join(f"{l if l == 'RAG' else l.capitalize()}: {w} {b}. {t.replace(' · ', ', ')}." for l, w, b, t in SKILLS)
     return svg(W, H, "".join(parts), title)
 
 
@@ -276,14 +283,14 @@ PILLS = [("portfolio", "PORTFOLIO"), ("linkedin", "LINKEDIN"), ("resume", "RÉSU
 
 
 def main():
-    for old in OUT.glob("h-*.svg"):
+    for old in [*OUT.glob("h-*.svg"), *OUT.glob("stack-*.svg")]:
         old.unlink()
     for theme in PALETTES:
         files = {
             f"banner-{theme}.svg": banner(theme),
             f"footer-{theme}.svg": footer(theme),
             f"timeline-{theme}.svg": timeline(theme),
-            f"stack-{theme}.svg": stack(theme),
+            f"ai-{theme}.svg": skills(theme),
         }
         for slug, idx, title in SECTIONS:
             files[f"h-{slug}-{theme}.svg"] = heading(theme, idx, title)
