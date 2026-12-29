@@ -180,58 +180,44 @@ def footer(theme):
     return svg(W, H, "".join(parts), "")
 
 
-# What I can do with AI, one column each: the work, where I did it, and the
-# tools. Every claim points at a project someone can open and check.
-SKILLS = [
-    ("RAG", "Answers grounded in your own documents, with sources.",
-     "CramRAG, AIthlete", "LangChain · pgvector"),
-    ("AGENTS", "Multi-step LLM agents that use tools and keep state.",
-     "AIthlete, Onward", "LangGraph · Postgres"),
-    ("MODELS", "Deep learning models, trained and evaluated on real data.",
-     "Stem separation", "PyTorch · torchaudio"),
-    ("PRODUCT", "The app around the model: APIs, web, cloud and CI.",
-     "Simform, Cognitus", "React · FastAPI · Docker"),
+# What I do, as one line: "I build" and then each kind of work in turn. No
+# panel, so it reads as a sentence on the page rather than another widget.
+DOES = [
+    "Q&A over a team's own documents, with sources.",
+    "LLM agents that plan, use tools and remember.",
+    "deep learning models, trained on real data.",
+    "the full app around the model: APIs, web, cloud.",
 ]
+HOLD = 4  # seconds each line stays up
 
 
-def wrap(font, s, size, width):
-    lines, line = [], ""
-    for word in s.split():
-        trial = f"{line} {word}".strip()
-        # Measured against Segoe UI; the margin absorbs wider system fonts.
-        if line and font.measure(trial, size) * 1.08 > width:
-            lines.append(line)
-            line = word
-        else:
-            line = trial
-    return lines + [line]
-
-
-def skills(theme):
+def does(theme):
     p = PALETTES[theme]
-    W, pad, gap, size, lead = 840, 26, 18, 14, 20
-    col = (W - 2 * pad) / len(SKILLS)
-    inner = col - 2 * gap
-    wrapped = [wrap(SANS, what, size, inner) for _, what, _, _ in SKILLS]
-    depth = max(len(w) for w in wrapped)
-    top = pad + 40                     # first line of the claim
-    built = top + depth * lead + 8     # where it was done
-    tools = built + 20                 # tools used
-    H = tools + pad - 4
-    parts = [card(p, W, H, radius=14)]
-    for c, ((label, _, where, used), lines) in enumerate(zip(SKILLS, wrapped)):
-        x = pad + c * col + (gap if c else 0) - (0 if c else 0)
-        if c:
-            lx = num(pad + c * col)
-            parts.append(f'<line x1="{lx}" y1="{pad}" x2="{lx}" y2="{num(H - pad)}" '
-                         f'stroke="{p["line"]}" stroke-opacity="{p["line_op"]}"/>')
-        parts.append(text(MONO_MED, label, 10.5, x, pad + 10, p["accent"], tracking=0.14))
-        for i, line in enumerate(lines):
-            parts.append(text(SANS, line, size, x, top + i * lead, p["bone"]))
-        parts.append(text(SANS_SEMI, where, 12.5, x, built, p["muted"]))
-        parts.append(text(MONO, used, 10, x, tools, p["muted"]))
-    title = "What I do with AI. " + " ".join(f"{l if l == 'RAG' else l.capitalize()}: {w} {b}. {t.replace(' · ', ', ')}." for l, w, b, t in SKILLS)
-    return svg(W, H, "".join(parts), title)
+    W, H, x, base, size = 840, 52, 6, 30, 22
+    lead = "I build"
+    start = x + SANS.measure(lead, size) * 1.08 + 8
+    parts = [text(SANS, lead, size, x, base, p["muted"])]
+    for i, line in enumerate(DOES):
+        width = SANS.measure(line, size)
+        # Measured against Segoe UI; the margin absorbs wider system fonts.
+        assert start + width * 1.08 < W, f"{line} overflows"
+        parts.append(
+            f'<g class="line" style="animation-delay:{i * HOLD}s;opacity:{1 if i == 0 else 0}">'
+            + text(SANS, line, size, start, base, p["bone"])
+            + f'<rect class="bar" style="animation-delay:{i * HOLD}s" x="{num(start)}" y="{base + 10}" '
+              f'width="{num(width)}" height="1.5" rx=".75" fill="{p["accent"]}"/></g>'
+        )
+    cycle = HOLD * len(DOES)
+    share = 100 / len(DOES)
+    style = (
+        f".line{{animation:show {cycle}s ease-in-out infinite both}}"
+        f"@keyframes show{{0%{{opacity:0;transform:translateY(6px)}}{share * .12:.1f}%{{opacity:1;transform:none}}"
+        f"{share * .88:.1f}%{{opacity:1;transform:none}}{share:.1f}%,100%{{opacity:0;transform:translateY(-6px)}}}}"
+        f".bar{{animation:fill {cycle}s linear infinite both;transform-box:fill-box;transform-origin:left}}"
+        f"@keyframes fill{{0%{{transform:scaleX(0)}}{share:.1f}%,100%{{transform:scaleX(1)}}}}"
+    )
+    title = "I build " + " I build ".join(DOES)
+    return svg(W, H, "".join(parts), title, style)
 
 
 TIMELINE = [
@@ -283,14 +269,14 @@ PILLS = [("portfolio", "PORTFOLIO"), ("linkedin", "LINKEDIN"), ("resume", "RÉSU
 
 
 def main():
-    for old in [*OUT.glob("h-*.svg"), *OUT.glob("stack-*.svg")]:
+    for old in [*OUT.glob("h-*.svg"), *OUT.glob("stack-*.svg"), *OUT.glob("ai-*.svg")]:
         old.unlink()
     for theme in PALETTES:
         files = {
             f"banner-{theme}.svg": banner(theme),
             f"footer-{theme}.svg": footer(theme),
             f"timeline-{theme}.svg": timeline(theme),
-            f"ai-{theme}.svg": skills(theme),
+            f"does-{theme}.svg": does(theme),
         }
         for slug, idx, title in SECTIONS:
             files[f"h-{slug}-{theme}.svg"] = heading(theme, idx, title)
