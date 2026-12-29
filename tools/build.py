@@ -91,7 +91,7 @@ def banner(theme):
     )
 
     # Tagline.
-    parts.append(text(SANS, "Full-stack products and applied machine learning, and most of what I build sits between the two.", 17, pad, 122, p["muted"]))
+    parts.append(text(SANS, "Full-stack products and applied machine learning.", 17, pad, 122, p["muted"]))
 
     # Status line with a breathing dot.
     sy = 160
