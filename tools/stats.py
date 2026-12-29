@@ -19,7 +19,7 @@ import os
 import urllib.request
 from collections import Counter
 
-from svgkit import MONO, MONO_MED, PALETTES, SANS_LIGHT, card, num, publish, svg, text
+from svgkit import MONO, MONO_MED, PALETTES, SANS, SANS_LIGHT, SANS_SEMI, card, num, publish, svg, text
 
 LOGIN = os.environ.get("STATS_LOGIN", "Samarthvg")
 WEEKS = 16
@@ -109,7 +109,7 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     underneath."""
     parts = []
     tick = nice_ceiling(max((n for _, n in weekly), default=0) or 1)
-    label_w = MONO.measure(f"{tick:,}", 10) + 8
+    label_w = MONO.measure(f"{tick:,}", 12) + 8
     plot_l = left + label_w
     gap = 4
     slot = (right - plot_l + gap) / len(weekly)
@@ -117,9 +117,9 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     scale = (base - top) / tick
 
     # Gridline at the round tick, and the baseline, both hairlines.
-    parts.append(text(MONO, f"{tick:,}", 10, left, top + 4, p["muted"]))
+    parts.append(text(MONO, f"{tick:,}", 12, left, top + 4, p["muted"]))
     parts.append(f'<line x1="{num(plot_l)}" y1="{top}" x2="{num(right)}" y2="{top}" stroke="{p["line"]}"/>')
-    parts.append(text(MONO, "0", 10, left, base + 4, p["muted"]))
+    parts.append(text(MONO, "0", 12, left, base + 4, p["muted"]))
 
     peak_i = max(range(len(weekly)), key=lambda i: weekly[i][1])
     prev_month, months = None, []
@@ -138,7 +138,7 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
         # Label only the busiest week and the current one, so the numbers stay
         # few enough to mean something.
         if n and (i == peak_i or i == len(weekly) - 1):
-            parts.append(text(MONO_MED, str(n), 10.5, x + bw / 2, base - n * scale - 6, p["bone"], anchor="middle"))
+            parts.append(text(MONO_MED, str(n), 13, x + bw / 2, base - n * scale - 6, p["bone"], anchor="middle"))
         if start[:7] != prev_month:
             months.append((x, dt.date.fromisoformat(start).strftime("%b").upper()))
             prev_month = start[:7]
@@ -147,14 +147,16 @@ def weekly_bars(p: dict, weekly: list, left: float, right: float, top: float, ba
     if len(months) > 1 and months[1][0] - months[0][0] < 2 * slot:
         months.pop(0)
     for x, label in months:
-        parts.append(text(MONO, label, 9.5, x, base + 17, p["muted"], tracking=0.08))
+        parts.append(text(MONO, label, 12, x, base + 19, p["muted"], tracking=0.06))
     parts.append(f'<line x1="{num(plot_l)}" y1="{base}" x2="{num(right)}" y2="{base}" stroke="{p["muted"]}" stroke-opacity="0.6"/>')
     return "".join(parts)
 
 
 def activity(theme: str, s: dict) -> str:
     p = PALETTES[theme]
-    W, H = 840, 264
+    # Figures, their labels and the languages are 16px or larger, GitHub's
+    # body size; section and axis labels are smaller.
+    W, H = 840, 312
     parts = [card(p, W, H)]
     split = 452
     parts.append(
@@ -164,40 +166,40 @@ def activity(theme: str, s: dict) -> str:
     # Left: three figures, then weekly bars.
     x0 = 32
     figures = [
-        (f'{s["year"]:,}', "PAST YEAR"),
-        (f'{s["best_week"]:,}', "BUSIEST WEEK"),
-        (str(s["repos"]), "REPOS COMMITTED TO"),
+        (f'{s["year"]:,}', "Past year"),
+        (f'{s["best_week"]:,}', "Busiest week"),
+        (str(s["repos"]), "Repositories"),
     ]
-    parts.append(text(MONO, "CONTRIBUTIONS", 11, x0, 42, p["muted"], tracking=0.14))
+    parts.append(text(MONO, "CONTRIBUTIONS", 12, x0, 42, p["muted"], tracking=0.14))
     col = (split - 2 * x0) / 3
     for i, (figure, label) in enumerate(figures):
         x = x0 + i * col
-        parts.append(text(SANS_LIGHT, figure, 36, x - 1, 88, p["accent"]))
-        parts.append(text(MONO, label, 10, x, 108, p["bone"], tracking=0.1))
+        parts.append(text(SANS_LIGHT, figure, 40, x - 1, 94, p["accent"]))
+        parts.append(text(SANS, label, 16, x, 120, p["bone"]))
 
-    parts.append(text(MONO, f"PER WEEK, LAST {WEEKS} WEEKS", 11, x0, 146, p["muted"], tracking=0.14))
-    parts.append(weekly_bars(p, s["weekly"], left=x0, right=split - x0, top=168, base=222))
+    parts.append(text(MONO, f"PER WEEK, LAST {WEEKS} WEEKS", 12, x0, 164, p["muted"], tracking=0.14))
+    parts.append(weekly_bars(p, s["weekly"], left=x0, right=split - x0, top=200, base=256))
 
     # Right: languages by share of code.
     rx = split + 36
     rw = W - rx - 32
-    parts.append(text(MONO, "LANGUAGES", 11, rx, 42, p["muted"], tracking=0.14))
-    row = 34
+    parts.append(text(MONO, "LANGUAGES", 12, rx, 42, p["muted"], tracking=0.14))
+    row = 42
     top_share = s["languages"][0][1] if s["languages"] else 1
     for i, (name, share, colour) in enumerate(s["languages"]):
-        y = 76 + i * row
-        parts.append(text(MONO_MED, name, 12.5, rx, y, p["bone"], tracking=0.02))
-        parts.append(text(MONO, f"{share * 100:.0f}%", 12.5, rx + rw, y, p["muted"], anchor="end"))
+        y = 80 + i * row
+        parts.append(text(SANS_SEMI, name, 16, rx, y, p["bone"]))
+        parts.append(text(SANS, f"{share * 100:.0f}%", 16, rx + rw, y, p["muted"], anchor="end"))
         parts.append(
-            f'<rect x="{rx}" y="{y + 8}" width="{num(rw)}" height="4" rx="2" fill="{p["bone"]}" fill-opacity="0.1"/>'
+            f'<rect x="{rx}" y="{y + 10}" width="{num(rw)}" height="4" rx="2" fill="{p["bone"]}" fill-opacity="0.1"/>'
         )
         parts.append(
-            f'<rect x="{rx}" y="{y + 8}" width="{num(max(4, rw * share / top_share))}" height="4" rx="2" '
+            f'<rect x="{rx}" y="{y + 10}" width="{num(max(4, rw * share / top_share))}" height="4" rx="2" '
             f'fill="{colour or p["accent"]}"/>'
         )
 
     stamp = dt.date.fromisoformat(s["as_of"]).strftime("UPDATED %d %b %Y").upper()
-    parts.append(text(MONO, stamp, 9.5, W - 32, H - 18, p["muted"], tracking=0.14, anchor="end", opacity=0.8))
+    parts.append(text(MONO, stamp, 12, W - 32, H - 20, p["muted"], tracking=0.1, anchor="end", opacity=0.8))
 
     langs = ", ".join(f"{n} {sh * 100:.0f}%" for n, sh, _ in s["languages"])
     title = (

@@ -14,15 +14,16 @@ Colours are GitHub's own Primer palette (see svgkit.py).
 import random
 
 from svgkit import (
-    MONO, MONO_MED, MONO_STACK, PALETTES, SANS, SANS_SEMI, SANS_STACK,
+    MONO_MED, PALETTES, SANS, SANS_SEMI, SANS_STACK,
     num, publish, ridge, ridge_path, svg, text,
 )
 
 
 def banner(theme):
     p = PALETTES[theme]
-    W, H = 1280, 290
-    # Text lines up with the page column, like the pills and strip below it.
+    # Drawn at the README column's own width, so a font size here is the size
+    # a visitor sees. Important text stays at or above GitHub's 16px body size.
+    W, H = 840, 196
     pad = 6
     parts = []
 
@@ -50,9 +51,9 @@ def banner(theme):
     # Three ridges, far to near, each lower and denser, the way haze works over
     # real hills. The motes above them take the contribution-graph green.
     layers = [
-        (7, H - 84, 84, p["accent"], 0.08 if theme == "dark" else 0.07),
-        (3, H - 49, 77, p["accent"], 0.12 if theme == "dark" else 0.10),
-        (11, H - 15, 63, p["bone"], 0.06 if theme == "dark" else 0.05),
+        (7, H - 56, 56, p["accent"], 0.08 if theme == "dark" else 0.07),
+        (3, H - 33, 51, p["accent"], 0.12 if theme == "dark" else 0.10),
+        (11, H - 10, 42, p["bone"], 0.06 if theme == "dark" else 0.05),
     ]
     for i, (seed, base, amp, colour, op) in enumerate(layers):
         pts = ridge(seed, 0, W + 40, base, amp)
@@ -65,9 +66,10 @@ def banner(theme):
     # Motes drifting up off the hills.
     rnd = random.Random(42)
     for i in range(14):
-        x = rnd.uniform(620, W - 40)
-        y = rnd.uniform(H - 110, H - 24)
-        r = rnd.uniform(1, 2.1)
+        # Low and to the right, so their rise ends below the tagline.
+        x = rnd.uniform(520, W - 20)
+        y = rnd.uniform(H - 30, H - 8)
+        r = rnd.uniform(0.9, 1.8)
         dur = rnd.uniform(9, 16)
         delay = -rnd.uniform(0, dur)
         colour = p["accent2"] if i % 3 else p["accent"]
@@ -77,40 +79,40 @@ def banner(theme):
         )
 
     # Top row.
-    parts.append(text(MONO, "SOFTWARE ENGINEER · ML / GEN AI", 13, pad, 44, p["muted"], tracking=0.16))
-    parts.append(text(MONO, "BOSTON, MA", 13, W - pad, 44, p["muted"], tracking=0.16, anchor="end"))
+    parts.append(text(SANS, "Software engineer · ML and generative AI", 16, pad, 22, p["muted"]))
+    parts.append(text(SANS, "Boston, MA", 16, W - pad, 22, p["muted"], anchor="end"))
 
     # Name: one run of text, so the gap between the words is the font's own
     # and nothing depends on knowing how wide "Samarth" is.
     parts.append(
-        f'<text x="{pad - 2}" y="132" font-family="{SANS_STACK}" font-size="66" letter-spacing="-1.5">'
+        f'<text x="{pad - 2}" y="84" font-family="{SANS_STACK}" font-size="48" letter-spacing="-1">'
         f'<tspan font-weight="600" fill="{p["bone"]}">Samarth</tspan> '
         f'<tspan font-weight="300" fill="{p["accent"]}">Galchar</tspan></text>'
     )
 
     # Tagline.
-    parts.append(text(SANS, "Full-stack products and applied machine learning, and most of what I build sits between the two.", 20, pad, 178, p["muted"]))
+    parts.append(text(SANS, "Full-stack products and applied machine learning, and most of what I build sits between the two.", 17, pad, 122, p["muted"]))
 
     # Status line with a breathing dot.
-    sy = 226
-    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 4}" r="7" fill="{p["accent"]}" class="halo"/>')
-    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 4}" r="4" fill="{p["accent"]}"/>')
+    sy = 160
+    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 5}" r="7" fill="{p["accent"]}" class="halo"/>')
+    parts.append(f'<circle cx="{pad + 4}" cy="{sy - 5}" r="4" fill="{p["accent"]}"/>')
     parts.append(
-        f'<text x="{pad + 20}" y="{sy}" font-family="{MONO_STACK}" font-size="12.5" letter-spacing="2">'
-        f'<tspan font-weight="600" fill="{p["bone"]}">OPEN TO FULL-TIME ROLES</tspan>'
-        f'<tspan fill="{p["muted"]}"> · M.S. CS, NORTHEASTERN &#8217;26</tspan></text>'
+        f'<text x="{pad + 20}" y="{sy}" font-family="{SANS_STACK}" font-size="16">'
+        f'<tspan font-weight="600" fill="{p["bone"]}">Open to full-time roles</tspan>'
+        f'<tspan fill="{p["muted"]}"> · M.S. CS, Northeastern &#8217;26</tspan></text>'
     )
 
 
     style = (
         ".mote{animation:rise linear infinite;transform-box:fill-box}"
         "@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}"
-        "85%{opacity:.6}100%{transform:translateY(-110px);opacity:0}}"
+        "85%{opacity:.6}100%{transform:translateY(-34px);opacity:0}}"
         ".halo{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
         "@keyframes breathe{0%,100%{opacity:.08;transform:scale(.7)}50%{opacity:.3;transform:scale(1.25)}}"
         ".ridge-far{animation:sway 26s ease-in-out infinite alternate}"
         ".ridge-mid{animation:sway 20s ease-in-out infinite alternate-reverse}"
-        "@keyframes sway{to{transform:translateX(-18px)}}"
+        "@keyframes sway{to{transform:translateX(-12px)}}"
     )
     return svg(W, H, "".join(parts), "Samarth Galchar, software engineer, ML and generative AI", style)
 
@@ -191,18 +193,34 @@ def does(theme):
     return svg(W, H, "".join(parts), title, style)
 
 
+def wrap(font, s, size, width):
+    """Break s into lines no wider than width."""
+    lines, line = [], ""
+    for word in s.split():
+        trial = f"{line} {word}".strip()
+        # Measured against Segoe UI; the margin absorbs wider system fonts.
+        if line and font.measure(trial, size) * 1.08 > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + [line]
+
+
 TIMELINE = [
-    ("2020", "CHARUSAT", "B.TECH COMPUTER ENGINEERING"),
-    ("2022–23", "Simform", "FULL STACK DEVELOPER"),
-    ("2025–26", "Cognitus", "FULL STACK INTERN"),
-    ("2026", "Northeastern", "M.S. COMPUTER SCIENCE"),
+    ("2020", "CHARUSAT", "B.Tech Computer Engineering"),
+    ("2022–23", "Simform", "Full Stack Developer"),
+    ("2025–26", "Cognitus", "Full Stack Intern"),
+    ("2026", "Northeastern", "M.S. Computer Science"),
 ]
 
 
 def timeline(theme):
     p = PALETTES[theme]
-    W, H = 840, 112
-    line_y, step = 38, 210
+    W, step = 840, 210
+    line_y = 40
+    roles = [wrap(SANS, what, 16, step - 18) for _, _, what in TIMELINE]
+    H = line_y + 58 + 21 * max(len(r) for r in roles)
     ink, accent = p["head_text"], p["head_accent"]
     parts = [
         f'<line x1="6" y1="{line_y}" x2="{3 * step + 6}" y2="{line_y}" stroke="{ink}" stroke-opacity="0.3" stroke-width="1"/>',
@@ -213,20 +231,21 @@ def timeline(theme):
     for i, (when, where, what) in enumerate(TIMELINE):
         x = i * step + 6
         last = i == len(TIMELINE) - 1
-        parts.append(text(MONO_MED, when, 11.5, x - 6, line_y - 16, accent, tracking=0.1))
+        parts.append(text(MONO_MED, when, 16, x - 6, line_y - 16, accent))
         if last:
             parts.append(f'<circle cx="{x}" cy="{line_y}" r="9" fill="{accent}" fill-opacity="0.2" class="halo"/>')
         parts.append(
             f'<circle cx="{x}" cy="{line_y}" r="4.5" fill="{accent if last else PALETTES[theme]["head_text"]}" '
             f'fill-opacity="{1 if last else 0.85}"/>'
         )
-        parts.append(text(SANS_SEMI, where, 17, x - 6, line_y + 36, ink))
-        parts.append(text(MONO, what, 10.5, x - 6, line_y + 56, ink, tracking=0.06, opacity=0.7))
+        parts.append(text(SANS_SEMI, where, 18, x - 6, line_y + 38, ink))
+        for k, line in enumerate(roles[i]):
+            parts.append(text(SANS, line, 16, x - 6, line_y + 61 + 21 * k, p["muted"]))
     style = (
         ".halo{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}"
         "@keyframes breathe{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}"
     )
-    title = "Timeline: " + "; ".join(f"{a} {b}, {c.lower()}" for a, b, c in TIMELINE)
+    title = "Timeline: " + "; ".join(f"{a} {b}, {c}" for a, b, c in TIMELINE)
     return svg(W, H, "".join(parts), title, style)
 
 
