@@ -11,6 +11,6 @@
 
 <a href="https://listenbrainz.org/user/Samarthg/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://nowplaying.samarthg.workers.dev/card.svg?theme=dark"><img src="https://nowplaying.samarthg.workers.dev/card.svg?theme=light" width="100%" alt="What I'm listening to on Apple Music"></picture></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.8f2e9fc8.svg"><img src="assets/activity-light.43005237.svg" width="100%" alt="GitHub contributions and languages, refreshed daily."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.e0ce0542.svg"><img src="assets/activity-light.5505492b.svg" width="100%" alt="GitHub contributions and languages, refreshed daily."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.5e8b5172.svg"><img src="assets/footer-light.ad96cd56.svg" width="100%" alt=""></picture>
